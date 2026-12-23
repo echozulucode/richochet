@@ -9,6 +9,10 @@ export default tseslint.config(
       'dist',
       'node_modules',
       'target',
+      // Playwright's generated reporter bundles and traces persist between local runs.
+      'playwright-report',
+      'test-results',
+      'blob-report',
       'src-tauri',
       'crates',
       'src/test-support/oracle.json',

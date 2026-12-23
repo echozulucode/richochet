@@ -122,32 +122,34 @@ markdown-converter/
 
 ## Pinned versions
 
-Verified against the registries on 2026-09-10. Pin these; do not float.
+The CM-2 dependency refresh targets 0.1.1. Rust 1.92 is the minimum for Tauri 2.13. With the pinned package manager, Cargo Audit and Playwright Chromium available, run `just cm-verify` for frozen installation, registry audits, checks, workspace tests, browser tests with zero retries and an unsigned application build without installers. The audit commands require network access. Review warnings separately. Use `just check-version 0.1.1` to check version agreement. A real Teams paste remains a manual check.
 
-| Rust                              | Version | Role                                                           |
-| --------------------------------- | ------- | -------------------------------------------------------------- |
-| `tauri` / `tauri-build`           | 2       | shell                                                          |
-| `tauri-plugin-clipboard`          | 2.1.11  | **community** plugin — text/html/rtf/image/files, read + write |
-| `tauri-plugin-store`              | 2.4.4   | preferences only                                               |
-| `pulldown-cmark`                  | 0.13    | Markdown -> events                                             |
-| `html5ever` + `markup5ever_rcdom` | 0.39    | browser-grade HTML parse                                       |
-| `ammonia`                         | 4.1     | sanitize untrusted clipboard HTML                              |
-| `clipboard-win`                   | 5.4     | raw Windows format enumeration (spike + fallback)              |
-| `thiserror`                       | 2.0     | error types                                                    |
-| `insta`                           | 1.48    | snapshot review                                                |
-| `proptest`                        | 1.11    | round-trip invariants                                          |
+| Rust                                            | Version        | Role                              |
+| ----------------------------------------------- | -------------- | --------------------------------- |
+| `tauri` / `tauri-build`                         | 2.13.1 / 2.8.1 | shell                             |
+| `tauri-plugin-updater` / `tauri-plugin-process` | 2.14.1 / 2.4.0 | updater and process control       |
+| `arboard`                                       | 3.6.1          | non-Windows clipboard             |
+| `tauri-plugin-store`                            | 2.4.4          | preferences only                  |
+| `pulldown-cmark`                                | 0.13.6         | Markdown -> events                |
+| `html5ever` + `markup5ever_rcdom`               | 0.39           | browser-grade HTML parse          |
+| `ammonia`                                       | 4.2.5          | sanitize untrusted clipboard HTML |
+| `clipboard-win`                                 | 5.5.0          | Windows clipboard access          |
+| `thiserror`                                     | 2.0            | error types                       |
+| `insta`                                         | 1.48           | snapshot review                   |
+| `proptest`                                      | 1.11           | round-trip invariants             |
 
-| Frontend                                   | Version |
-| ------------------------------------------ | ------- |
-| `@tauri-apps/api` / `@tauri-apps/cli`      | 2.11    |
-| `react`                                    | 19.3    |
-| `vite`                                     | 8.3     |
-| `tailwindcss` + `@tailwindcss/vite`        | 4.3     |
-| `@tiptap/react`                            | 3.31    |
-| `codemirror` + `@codemirror/lang-markdown` | 6.x     |
-| `zustand`                                  | 5.0     |
-| `vitest`                                   | 5.0     |
-| `@playwright/test`                         | 1.63    |
+| Frontend                                                    | Version         |
+| ----------------------------------------------------------- | --------------- |
+| `@tauri-apps/api` / `@tauri-apps/cli`                       | 2.13.0 / 2.13.1 |
+| `@tauri-apps/plugin-updater` / `@tauri-apps/plugin-process` | 2.14.1 / 2.4.0  |
+| `react`                                                     | 19.3            |
+| `vite`                                                      | 8.3.8           |
+| `tailwindcss` + `@tailwindcss/vite`                         | 4.3             |
+| `@tiptap/react`                                             | 3.31            |
+| `codemirror` + `@codemirror/lang-markdown`                  | 6.x             |
+| `zustand`                                                   | 5.0             |
+| `vitest`                                                    | 5.0.5           |
+| `@playwright/test`                                          | 1.63            |
 
 > **Tailwind 4 note:** CSS-first config. `@import "tailwindcss";` in `src/styles.css` plus the
 > `@tailwindcss/vite` plugin. There is **no** `tailwind.config.js` and no PostCSS step. An agent

@@ -41,6 +41,51 @@ check-version VERSION:
 # Everything CI runs
 ci: check test
 
+# Dependency maintenance uses lock data and never publishes artifacts.
+# Run the complete local gate in order, keeping builds separate from browser timing.
+cm-verify: cm-frozen cm-audit-rust cm-audit-js cm-fmt-check check cm-typecheck cm-workspace test-ui cm-browser cm-build
+
+cm-audit-js:
+    pnpm audit --json
+
+cm-install:
+    pnpm install --ignore-scripts
+
+cm-refresh-js:
+    pnpm update --depth Infinity --ignore-scripts brace-expansion cross-spawn minimatch parse5 semver source-map-js undici zod
+
+cm-frozen:
+    pnpm install --frozen-lockfile --ignore-scripts
+
+cm-versions:
+    cargo --version
+    cargo audit --version
+    node --version
+    pnpm --version
+
+cm-audit-rust:
+    cargo audit --json
+
+cm-fmt-check:
+    cargo fmt --all -- --check
+
+cm-typecheck:
+    pnpm typecheck
+
+cm-workspace:
+    cargo test --locked --workspace
+
+# Require a first-attempt browser pass when reviewing a dependency change.
+[env('CI', 'true')]
+cm-browser: oracle
+    pnpm playwright test --workers=1 --retries=0 --reporter=list
+
+cm-refresh:
+    cargo update -p ammonia -p cookie -p pulldown-cmark -p rustls -p rustls-webpki -p serde_json -p url -p webpki-root-certs -p tauri -p tauri-build -p tauri-plugin-updater -p tauri-plugin-process -p rustix -p tokio -p async-executor -p clipboard-win -p pin-project-lite -p serde -p serde_core -p serde_derive
+
+cm-build:
+    pnpm tauri build --no-bundle --config src-tauri/tauri.unsigned.conf.json
+
 # Compile + lint, no tests
 check: check-rust check-ui
 

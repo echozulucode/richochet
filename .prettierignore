@@ -1,6 +1,9 @@
 dist
 node_modules
 target
+playwright-report
+test-results
+blob-report
 pnpm-lock.yaml
 src/test-support/oracle.json
 

@@ -14,22 +14,22 @@ name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "=2.8.1", features = [] }
 
 [dependencies]
 mdcore.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
-tauri = { version = "2", features = [] }
+tauri = { version = "=2.13.1", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-store = "2"
 
 # Auto-update. The updater plugin pings the manifest URL in tauri.conf.json
 # (plugins.updater.endpoints) and refuses anything not signed by the matching private key. The
 # process plugin is its partner: it provides the relaunch that completes a Windows install.
-tauri-plugin-updater = "2.11"
-tauri-plugin-process = "2.3"
+tauri-plugin-updater = "=2.14.1"
+tauri-plugin-process = "=2.4.0"
 
 [target.'cfg(windows)'.dependencies]
 clipboard-win = "5.4"
