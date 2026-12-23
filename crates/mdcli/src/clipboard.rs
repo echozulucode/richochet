@@ -116,11 +116,9 @@ mod imp {
         match entry.id {
             // CF_UNICODETEXT is UTF-16LE.
             formats::CF_UNICODETEXT => {
-                let units: Vec<u16> = entry
-                    .bytes
-                    .chunks_exact(2)
-                    .map(|c| u16::from_le_bytes([c[0], c[1]]))
-                    .collect();
+                // As before, a trailing byte cannot form a UTF-16 code unit.
+                let (pairs, _) = entry.bytes.as_chunks::<2>();
+                let units: Vec<u16> = pairs.iter().copied().map(u16::from_le_bytes).collect();
                 Some(String::from_utf16_lossy(&units))
             }
             formats::CF_TEXT | formats::CF_OEMTEXT => {
@@ -276,6 +274,27 @@ mod imp {
         let m = if mp < 10 { mp + 3 } else { mp - 9 };
         let y = if m <= 2 { y + 1 } else { y };
         format!("{y:04}-{m:02}-{d:02}")
+    }
+
+    #[test]
+    fn unicode_clipboard_decodes_only_complete_little_endian_units() {
+        let read = |bytes| {
+            decode(&Entry {
+                id: formats::CF_UNICODETEXT,
+                name: String::new(),
+                bytes,
+            })
+        };
+        let mut bytes: Vec<u8> = "A東京🦀"
+            .encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect();
+        assert_eq!(read(bytes.clone()).as_deref(), Some("A東京🦀"));
+        bytes.push(0xff);
+        assert_eq!(read(bytes).as_deref(), Some("A東京🦀"));
+        assert_eq!(read(vec![0x00, 0xd8]).as_deref(), Some("�"));
+        assert_eq!(read(vec![0xff]).as_deref(), Some(""));
+        assert_eq!(read(Vec::new()).as_deref(), Some(""));
     }
 }
 

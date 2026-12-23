@@ -55,6 +55,22 @@ describe('mock backend', () => {
     );
   });
 
+  it.each(['text', 'markdown'] as const)('extracts formatted blocks as %s', (target) => {
+    const html = '<p title="one > zero">R&amp;D<br>東京</p><div>2 &lt; 3&nbsp;✓</div>';
+    expect(passthrough(html, 'html', target)).toBe('R&D\n東京\n\n2 < 3 ✓');
+  });
+
+  it('decodes character references once and preserves literal angle brackets', () => {
+    const html = '<p>&#169; &amp;lt; &lt;sample&gt;</p>';
+    expect(passthrough(html, 'html', 'text')).toBe('© &lt; <sample>');
+  });
+
+  it('leaves non-content elements and comments out of fallback text', () => {
+    const html =
+      '<style>p { color: red }</style><p>First<!-- note --> part</p><template>Later</template>';
+    expect(passthrough(html, 'html', 'text')).toBe('First part');
+  });
+
   it('falls back to passthrough when the oracle file is absent', async () => {
     const backend = createMockBackend();
     const out = await backend.convert('# Hi', 'markdown', 'html');

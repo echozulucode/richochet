@@ -29,16 +29,20 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function stripTags(value: string): string {
-  return value
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|h[1-6]|blockquote|pre)>/gi, '\n\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
+function extractText(value: string): string {
+  // Parse into inert template content. Only text leaves the fragment, never nodes or HTML.
+  const template = document.createElement('template');
+  template.innerHTML = value;
+  const fragment = template.content;
+  fragment
+    .querySelectorAll('script, style, template, noscript, title')
+    .forEach((el) => el.remove());
+  fragment.querySelectorAll('br').forEach((el) => el.replaceWith('\n'));
+  fragment
+    .querySelectorAll('p, div, li, h1, h2, h3, h4, h5, h6, blockquote, pre')
+    .forEach((el) => el.append('\n\n'));
+  return (fragment.textContent ?? '')
+    .replaceAll('\u00a0', ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
@@ -62,7 +66,7 @@ export function passthrough(input: string, from: WireFormat, to: WireFormat): st
       )
       .join('\n');
   }
-  return from === 'html' ? stripTags(input) : input;
+  return from === 'html' ? extractText(input) : input;
 }
 
 function delay(ms: number): Promise<void> {

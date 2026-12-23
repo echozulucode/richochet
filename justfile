@@ -43,7 +43,14 @@ ci: check test
 
 # Dependency maintenance uses lock data and never publishes artifacts.
 # Run the complete local gate in order, keeping builds separate from browser timing.
-cm-verify: cm-frozen cm-audit-rust cm-audit-js cm-fmt-check check cm-typecheck cm-workspace test-ui cm-browser cm-build
+cm-verify: cm-toolchain cm-frozen cm-audit-rust cm-audit-js cm-fmt-check check cm-typecheck cm-workspace test-ui cm-browser cm-build
+
+# Keep this identical in local and hosted logs, including the compiler revision.
+cm-toolchain:
+    rustc -Vv
+    cargo --version
+    cargo clippy --version
+    rustfmt --version
 
 cm-audit-js:
     pnpm audit --json
@@ -65,6 +72,9 @@ cm-versions:
 
 cm-audit-rust:
     cargo audit --json
+
+cm-refresh-sanitizer:
+    cargo update -p ammonia --precise 4.2.7
 
 cm-fmt-check:
     cargo fmt --all -- --check

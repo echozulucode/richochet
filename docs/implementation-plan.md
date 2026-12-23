@@ -132,7 +132,7 @@ The CM-2 dependency refresh targets 0.1.1. Rust 1.92 is the minimum for Tauri 2.
 | `tauri-plugin-store`                            | 2.4.4          | preferences only                  |
 | `pulldown-cmark`                                | 0.13.6         | Markdown -> events                |
 | `html5ever` + `markup5ever_rcdom`               | 0.39           | browser-grade HTML parse          |
-| `ammonia`                                       | 4.2.5          | sanitize untrusted clipboard HTML |
+| `ammonia`                                       | 4.2.7          | sanitize untrusted clipboard HTML |
 | `clipboard-win`                                 | 5.5.0          | Windows clipboard access          |
 | `thiserror`                                     | 2.0            | error types                       |
 | `insta`                                         | 1.48           | snapshot review                   |
@@ -199,6 +199,13 @@ dictionary in this task so the suggestion stops appearing.
 
 `just` is the single entry point. No agent or human should need to remember a raw `cargo`/`pnpm`
 incantation, and `AGENTS.md` points here rather than restating commands.
+
+For Windows maintenance, compare `just cm-toolchain` with the CI job's **Record Rust toolchain**
+step before relying on a local pass. Compare the compiler release, full commit and host, then
+review Cargo, Clippy and rustfmt versions. Stable can advance between runs. Use `just cm-verify`
+for the full local gate, including strict Clippy, locked workspace tests, browser tests with
+retries disabled and an unsigned build without packaging. The browser startup probe loads the
+mock app in a separate page before any timed spec starts.
 
 ```just
 set windows-shell := ["pwsh.exe", "-NoLogo", "-NoProfile", "-Command"]
